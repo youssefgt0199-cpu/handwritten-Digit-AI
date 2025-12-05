@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Playground : Reconnaissance de Chiffres MNIST</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    <script src="script.js"></script>
+
+    <style>
+        /* --- STYLES GÉNÉRAUX et TYPOGRAPHIE --- */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center; 
+            margin: 0;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #f0f4f7 0%, #e2e8f0 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        h1 { 
+            color: #1a4f8b; 
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        h2 { 
+            color: #4a5568; 
+            border-top: 1px solid #cbd5e0;
+            padding-top: 20px;
+            margin-top: 30px;
+            font-size: 1.5em;
+        }
+        
+        /* NOUVEAU STYLE pour le grand résultat */
+        #main-result-display {
+            font-size: 5em;
+            font-weight: 800;
+            color: #4CAF50; /* Vert d'accentuation */
+            margin: 20px 0 10px;
+        }
+        
+        /* NOUVEAU STYLE pour la zone de travail */
+        .drawing-area {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Styles précédents du canvas-zone */
+        #canvas-zone { 
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            display: inline-block; 
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        canvas { 
+            border: 1px solid #ccc; 
+            cursor: crosshair; 
+            border-radius: 8px;
+        }
+        
+        /* Style pour le petit canvas de pré-processus */
+        #preview-zone {
+            padding: 10px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        #preview-canvas {
+            border: 1px solid #ccc;
+             /* Mise à l'échelle pour la visibilité sans changer la résolution réelle */
+            width: 140px; 
+            height: 140px; 
+            image-rendering: pixelated; 
+            border-color: #4CAF50;
+            border-radius: 4px;
+        }
+        #preview-zone p {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        /* Styles précédents des contrôles */
+        .controls button { 
+            padding: 12px 25px; 
+            margin: 10px 15px; 
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        }
+        /* Suppression du bouton PRÉDIRE car la prédiction sera en temps réel */
+        
+        /* Style spécifique pour le bouton EFFACER */
+        .controls button { /* Devient le premier et seul bouton */
+            background-color: #e53e3e; /* Rouge */
+            color: white;
+        }
+        .controls button:hover {
+            background-color: #c53030;
+        }
+
+        /* Styles précédents des résultats */
+        #resultat { 
+            margin: 0 auto; 
+            max-width: 400px;
+            text-align: left;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        #resultat h3 {
+            color: #1a4f8b;
+            margin-top: 0;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+        .prediction-bar { 
+            width: 100%; 
+            height: 18px; 
+            background-color: #edf2f7; 
+            border-radius: 9px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .prediction-fill { 
+            height: 100%; 
+            background-color: #63b3ed; 
+            transition: width 0.5s ease-out; 
+            border-radius: 9px 0 0 9px;
+        }
+        .prediction-label { 
+            display: flex; 
+            justify-content: space-between; 
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #2d3748;
+        }
+        .prediction-label span {
+            font-weight: bold;
+            color: #0077b6;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧠 Prototype IA Pédagogique : Devinez le Chiffre <span style="font-size: 0.7em;">(Précision Élevée)</span></h1>
+    
+    <div id="main-result-display">?</div>
+
+    <div class="drawing-area">
+        <div id="canvas-zone">
+            <canvas id="draw-canvas" width="280" height="280"></canvas>
+        </div>
+        
+        <div id="preview-zone">
+            <p>Ce que voit l'IA (28x28):</p>
+            <canvas id="preview-canvas" width="28" height="28"></canvas>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="clearCanvas()">EFFACER</button>
+    </div>
+
+    <h2>Détail des Probabilités</h2>
+    <div id="resultat">
+        <p>Dessinez un chiffre (0 à 9) et l'IA prédira automatiquement.</p>
+    </div>
+
+</body>
+</html>
